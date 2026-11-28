@@ -117,6 +117,13 @@ SideStore 自身の署名も切れているので、Mac から入れ直す。**2
 > 以降は Refresh が再署名しないため)、My Apps で Seam を**長押し → Certificate →
 > Reset Certificate** (無ければ **Resign**) で再署名する。詳細は `/recover-app` skill。
 
+> 5 で `Your session has expired. Please log in. (-1)` が出る場合は、SideStore の
+> Apple ID セッションが切れている。2026-11-20 以降、Apple は SideStore 既定の
+> Client Info (`macOS;`) からのサインインを 503 で拒否するので、**先に** SideStore の
+> Settings → User Customizations / Anisette Servers で Client Info を
+> `Mac OS X;26.6;25F84` に書き換えてからサインインし、Refresh する。手順の詳細は
+> `/recover-app` skill の Troubleshooting「Your session has expired」。
+
 **予防策**: SideStore の Background Refresh + LocalDevVPN/StosVPN を常時 ON にして
 7日ごとの自動再署名を効かせ、こまめに SideStore を開く。失効前に Settings →
 JSON エクスポートでデータ退避しておくと万一でも安心。

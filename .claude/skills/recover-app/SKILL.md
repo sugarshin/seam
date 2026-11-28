@@ -1,6 +1,6 @@
 ---
 name: recover-app
-description: Seam が iPhone 実機で「このAppは利用できなくなりました」と表示されて開けなくなったときの復旧 runbook。無料 Apple ID 署名の約7日失効で SideStore 本体ごと開けなくなった状態を、Mac の iloader で SideStore を入れ直し → Seam を再署名して復旧する（データは保持される）。対話形式で、Claude が環境チェックを自動実行し、手作業の各ステップを案内・確認しながら進める。「Seam が開けない」「アプリが使えなくなった」「このAppは利用できなくなりました」「SideStore が開けない」「Seam が EXPIRED のまま Refresh できない」「Could not locate signing certificate」等で起動。
+description: Seam が iPhone 実機で「このAppは利用できなくなりました」と表示されて開けなくなったときの復旧 runbook。無料 Apple ID 署名の約7日失効で SideStore 本体ごと開けなくなった状態を、Mac の iloader で SideStore を入れ直し → Seam を再署名して復旧する（データは保持される）。対話形式で、Claude が環境チェックを自動実行し、手作業の各ステップを案内・確認しながら進める。「Seam が開けない」「アプリが使えなくなった」「このAppは利用できなくなりました」「SideStore が開けない」「Seam が EXPIRED のまま Refresh できない」「Could not locate signing certificate」「Your session has expired」等で起動。
 user-invocable: true
 ---
 
@@ -41,6 +41,11 @@ iPhone 実機の Seam が **「このAppは利用できなくなりました」*
 - **2026-09 にも実機で復旧**。このとき iloader が入れた SideStore は 0.7.0-alpha で、
   Step 5 の Refresh が `Could not locate signing certificate` で失敗した。長押し →
   Certificate → Reset Certificate で解消した（Troubleshooting 参照）。
+- **2026-11 にも実機で復旧**（SideStore は同じ 0.7.0-alpha、iloader は 2.4.2）。今回は
+  Step 5 の Refresh が `Your session has expired. Please log in. (-1)` で失敗した。
+  2026-11-20 以降、Apple が SideStore の既定 Client Info（`macOS;`）からのサインインを
+  503 で拒否するようになったため。Anisette 設定を書き換えて再サインインし、Refresh
+  したら解消した（Troubleshooting 参照）。Reset Certificate は不要だった。
 
 ## Procedure
 
@@ -180,6 +185,8 @@ Troubleshooting「MinimuxerError 27」へ。
   iloader)` → 「OperationError 1006」
 - `Invalid parameters: Could not locate signing certificate for 'Seam'.` →
   「Could not locate signing certificate」
+- `Your session has expired. Please log in. (-1)` → 「Your session has expired」
+  （**いきなり再サインインさせない**。先に Anisette 設定を書き換える）
 
 ### Step 6: 起動確認（ユーザーが実行）
 
@@ -247,6 +254,67 @@ SideStore 本体は `7 DAYS` で正常。iloader 側も成功していて、ロ�
 （`MyAppsViewController.resetCertificate`）。Resign は iloader が SideStore に注入した
 現在の証明書で署名し直して上書きインストールする。同じ bundle ID への上書きなので
 **データは保持される**。
+
+### Your session has expired (-1)
+
+Step 5 で `EXPIRED` をタップすると、次のトーストが出て Seam が `EXPIRED` のまま残る
+ケース。SideStore 本体は `7 DAYS` で正常。iloader 側のサインインとインストールも
+成功している。
+
+> Failed to Refresh Seam
+> Your session has expired. Please log in. (-1)
+
+**原因**: SideStore の中の Apple ID セッションが切れている。しかも端末上での
+再サインインが失敗する状態になっている。**2026-11-20 以降、Apple のサインイン
+サーバー（`gsa.apple.com/grandslam/GsService2`）は、ヘッダ `X-Mme-Client-Info` に
+`macOS;` を含む要求を、認証情報を見る前に HTTP 503 で拒否する**。`Mac OS X;` に
+すれば通常の認証に進む。SideStore 0.7.0-alpha / nightly は、どの anisette サーバーを
+使っても `macOS;` を送るので失敗する（SideStore issue
+[#1745](https://github.com/SideStore/SideStore/issues/1745) /
+[#1646](https://github.com/SideStore/SideStore/issues/1646)）。なお
+`Mac OS X;10.12.6;16G29` のような古い OS を名乗ると、今度は Apple ID 側で
+`-22410` / `-23782`（macOS 10.13 以降が必要）として拒否される。iloader は 2.4.2 で
+同じ修正が入っているので Mac 側は成功する。
+
+**対処**（2026-11-28 実機でこれで解消。SideStore `0.7.0-20260911.328+6032424a`。
+項目名は 0.7.0-alpha の `AnisetteDataView.swift` / `UserCustomizationsView.swift` で
+確認済み）:
+
+**先に設定を書き換え、サインインはその後にする。** `macOS;` のまま試すと 503 で失敗する。
+issue では、失敗したサインインを繰り返さないよう注意されている（失敗のたびに Apple に
+要求が飛ぶ）。
+
+1. SideStore **Settings → User Customizations → `On-Device Anisette` を OFF**
+   （再起動を求められたら従う）。
+2. **Settings → Anisette Servers** で **`mac-ani.jkcoxson.com`**（jkcoxson）を選び、
+   一番下の **`Auto Rotation` を OFF**。Android ADI 系のサーバーは
+   `finishMachineProvisioning` で -29003 になるという報告がある。
+3. **User Customizations → Anisette Client Configuration** → **Remote Server Sync →
+   `Fetch`** → **`Save as Overrides`**（保存しないと反映されない）。
+4. **Client Info** を次の値に書き換えて **`Save Overrides`**。User Agent は Fetch で
+   入った値のままにする。
+   `<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>`
+5. App スイッチャーで SideStore を完全に終了して開き直し、Client Info に `Mac OS X;` が
+   残っていることを確認する。
+6. **LocalDevVPN を Connect** → SideStore **Settings の Apple ID 欄からサインイン**
+   （パスワードは iloader で使ったもの。2FA コードを入力）。
+7. My Apps で Seam の **`EXPIRED`** をタップ → **`7 DAYS`** になれば成功。Step 6 へ。
+   - 2026-11 の実機では、ここで `Could not locate signing certificate` は出なかった。
+     同じ版でも出たという報告はある。出たら「Could not locate signing certificate」の
+     対処（長押し → Certificate → Reset Certificate）へ。
+
+⚠ 注意（issue の報告より）:
+
+- **`Reset to Defaults` を押さない**。`macOS;` に戻り、また 503 になる。
+- サインイン失敗後に **証明書を取り消す（revoke）か聞かれたら、取り消さない方**を選ぶ。
+  失敗したサインイン画面を閉じると SideStore の署名証明書が消えることがある。
+- `-45061` / `-22410` が出たら、**User Customizations → `Reset adi.pb`** を実行する。
+  確認ダイアログの **keep headers にチェックを入れたまま** `Reset & Sign Out` を押す。
+  チェックを外すと header 設定が既定に戻り、`macOS;` で 503 になる。少し時間を
+  置いてから SideStore を開き直してサインインする。Reset adi.pb は Apple ID から
+  サインアウトするが、署名証明書は残る（`keepCertificate: true`）。
+- Client Info を保存しても `macOS;` のままのときは、Anisette Client Configuration の
+  **Raw JSON** を直接書き換えて `Save Raw JSON` すると直ったという報告がある。
 
 ### MinimuxerError 27 (AFC invalid pairing)
 
