@@ -19,12 +19,21 @@
       "tintColor": "#000000",
       "category": "lifestyle",
       "screenshotURLs": [],
-      "version": "0.16.1",
-      "versionDate": "2026-11-06",
-      "versionDescription": "- Version bump 0.16.1 (build 30)\n- chore(deps): update test packages to v5.1.0 (#243)\n- Merge pull request #244 from sugarshin/fix-e2e-filters-chip-scroll\n- fix(e2e): scroll category chip row before tapping t_shirt in filters flow\n- chore(release): update source.json for v0.16.0",
-      "downloadURL": "https://github.com/sugarshin/seam/releases/download/v0.16.1/Seam-v0.16.1.ipa",
-      "size": 12637888,
+      "version": "0.16.2",
+      "versionDate": "2026-11-29",
+      "versionDescription": "- Version bump 0.16.2 (build 31)\n- Merge pull request #247 from sugarshin/renovate/patch-babel-monorepo\n- Merge pull request #260 from sugarshin/renovate/github-actions-digests\n- Merge pull request #258 from sugarshin/renovate/node-26.13.x\n- Merge pull request #256 from sugarshin/renovate/react-hook-form-7.x-lockfile\n- Merge pull request #249 from sugarshin/renovate/pnpm-12.x\n- Update recover-app skill\n- chore(deps): update test packages to v5.1.2 (#265)\n- chore(deps): update dependency lefthook to v2.2.3 (#264)\n- chore(deps): update dependency @biomejs/biome to v2.6.9 (#263)\n- chore(deps): update github actions digests\n- chore(deps): update pnpm to v12.23.0\n- chore(deps): update dependency react-hook-form to v7.92.0\n- chore(deps): update babel monorepo\n- chore(deps): update test packages to v5.1.1 (#261)\n- chore(deps): update dependency @biomejs/biome to v2.6.8 (#259)\n- chore(deps): update node.js to v26.13.1\n- chore(deps): update dependency @biomejs/biome to v2.6.7 (#257)\n- Merge pull request #253 from sugarshin/renovate/github-actions-digests\n- Merge pull request #252 from sugarshin/renovate/patch-github-actions-digests\n- chore(deps): update dependency vite to v8.3.8 (#255)\n- chore(deps): update github actions digests\n- chore(deps): update dependency vite to v8.3.7 (#254)\n- chore(deps): update github actions digests\n- chore(deps): update dependency @biomejs/biome to v2.6.6 (#251)\n- chore(deps): update dependency vite to v8.3.6 (#250)\n- chore(deps): update dependency @biomejs/biome to v2.6.5 (#248)\n- Merge pull request #246 from sugarshin/renovate/github-actions-digests\n- Merge pull request #245 from sugarshin/renovate/pnpm-12.x\n- chore(deps): update ruby/setup-ruby action to v1.336.0\n- chore(release): update source.json for v0.16.1\n- chore(deps): update pnpm to v12.17.0",
+      "downloadURL": "https://github.com/sugarshin/seam/releases/download/v0.16.2/Seam-v0.16.2.ipa",
+      "size": 12640722,
       "versions": [
+        {
+          "version": "0.16.2",
+          "buildVersion": "31",
+          "date": "2026-11-29",
+          "localizedDescription": "- Version bump 0.16.2 (build 31)\n- Merge pull request #247 from sugarshin/renovate/patch-babel-monorepo\n- Merge pull request #260 from sugarshin/renovate/github-actions-digests\n- Merge pull request #258 from sugarshin/renovate/node-26.13.x\n- Merge pull request #256 from sugarshin/renovate/react-hook-form-7.x-lockfile\n- Merge pull request #249 from sugarshin/renovate/pnpm-12.x\n- Update recover-app skill\n- chore(deps): update test packages to v5.1.2 (#265)\n- chore(deps): update dependency lefthook to v2.2.3 (#264)\n- chore(deps): update dependency @biomejs/biome to v2.6.9 (#263)\n- chore(deps): update github actions digests\n- chore(deps): update pnpm to v12.23.0\n- chore(deps): update dependency react-hook-form to v7.92.0\n- chore(deps): update babel monorepo\n- chore(deps): update test packages to v5.1.1 (#261)\n- chore(deps): update dependency @biomejs/biome to v2.6.8 (#259)\n- chore(deps): update node.js to v26.13.1\n- chore(deps): update dependency @biomejs/biome to v2.6.7 (#257)\n- Merge pull request #253 from sugarshin/renovate/github-actions-digests\n- Merge pull request #252 from sugarshin/renovate/patch-github-actions-digests\n- chore(deps): update dependency vite to v8.3.8 (#255)\n- chore(deps): update github actions digests\n- chore(deps): update dependency vite to v8.3.7 (#254)\n- chore(deps): update github actions digests\n- chore(deps): update dependency @biomejs/biome to v2.6.6 (#251)\n- chore(deps): update dependency vite to v8.3.6 (#250)\n- chore(deps): update dependency @biomejs/biome to v2.6.5 (#248)\n- Merge pull request #246 from sugarshin/renovate/github-actions-digests\n- Merge pull request #245 from sugarshin/renovate/pnpm-12.x\n- chore(deps): update ruby/setup-ruby action to v1.336.0\n- chore(release): update source.json for v0.16.1\n- chore(deps): update pnpm to v12.17.0",
+          "downloadURL": "https://github.com/sugarshin/seam/releases/download/v0.16.2/Seam-v0.16.2.ipa",
+          "size": 12640722,
+          "minOSVersion": "15.1"
+        },
         {
           "version": "0.16.1",
           "buildVersion": "30",
