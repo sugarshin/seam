@@ -36,16 +36,8 @@ iPhone 実機の Seam が **「このAppは利用できなくなりました」*
   トーラ、AltServer 相当、jitterbugpair 内包、bundle id `me.nabdev.iloader`）。
 - 無料 Apple ID の署名は **約7日で失効**する。放置すると Seam だけでなく SideStore
   本体も失効して「このAppは利用できなくなりました」になる。
-- **2026-05 に実機でこの手順での復旧・データ無傷を確認済み**。Seam のローカル
-  SQLite データは再署名後も保持される（アンインストールしない限り消えない）。
-- **2026-09 にも実機で復旧**。このとき iloader が入れた SideStore は 0.7.0-alpha で、
-  Step 5 の Refresh が `Could not locate signing certificate` で失敗した。長押し →
-  Certificate → Reset Certificate で解消した（Troubleshooting 参照）。
-- **2026-11 にも実機で復旧**（SideStore は同じ 0.7.0-alpha、iloader は 2.4.2）。今回は
-  Step 5 の Refresh が `Your session has expired. Please log in. (-1)` で失敗した。
-  2026-11-20 以降、Apple が SideStore の既定 Client Info（`macOS;`）からのサインインを
-  503 で拒否するようになったため。Anisette 設定を書き換えて再サインインし、Refresh
-  したら解消した（Troubleshooting 参照）。Reset Certificate は不要だった。
+- Seam のローカル SQLite データは再署名後も保持される（アンインストールしない限り
+  消えない）。
 
 ## Procedure
 
@@ -99,12 +91,11 @@ gh release view --repo nab138/iloader --json tagName --jq '"iloader latest: \(.t
 - iloader があれば version を伝えて Step 2 へ進む（DMG / source.json / Release は
   「配信側は正常」を裏取りする参考情報。これ自体が原因になることは稀）。
   手元の iloader が latest より古くても手動更新は不要。iloader は起動時に自動更新する
-  （tauri updater。2026-09 は起動直後に 2.3.1 → 2.3.3 に上がり、その版で復旧できた）。
+  （tauri updater）。
 - **SideStore GitHub Latest が 0.6.4 以降**なら、Step 5 の Refresh が
   `Could not locate signing certificate` で失敗しうると把握しておく。Step 5 では
   Troubleshooting の対処を先回りして案内する。
-  - GitHub の `Latest` は alpha のこともある（2026-09-19 時点では `0.7.0-alpha` が
-    Latest で、`0.6.4` のタイトルは「DO NOT USE」）。
+  - GitHub の `Latest` は alpha のこともある。
 
 ### Step 2: iPhone を Mac に USB 接続（ユーザーが実行）
 
@@ -138,8 +129,7 @@ open -a /Applications/iloader.app
      選ばない（別系統の SideStore が入り、Seam の Source / 署名と噛み合わなくなる）。
    - 画面上の正確な文言は version で多少ブレることがあるが、**「stable の SideStore」を
      選ぶ**という判断で固定。
-   - iloader の「Stable」で入るのは SideStore の **GitHub Latest release**。2026-09 の
-     実機では `0.7.0-20260911.328+6032424a`（= tag `0.7.0-alpha`）が入った。末尾の
+   - iloader の「Stable」で入るのは SideStore の **GitHub Latest release**。版名末尾の
      `+<commit>` が tag の commit と一致する。
 3. iloader が **Pairing File + SideStore.ipa を iPhone に書き込む**のを待つ
    （= SideStore 本体の再署名・再インストール）。`Installing: 100%` まで進めば成功。
@@ -170,12 +160,12 @@ Troubleshooting「MinimuxerError 27」へ。
 2. **SideStore を開く**
 3. **My Apps** タブ → **Seam を再署名する**。
    - 署名失効時は行のボタンが **Update / Refresh All ではなく `EXPIRED`** と表示される
-     ことが多い（2026-07 実機確認）。まず Seam の行のボタン（`EXPIRED` / `Update`）
+     ことが多い。まず Seam の行のボタン（`EXPIRED` / `Update`）
      または `Refresh All` をタップしてもらう。
    - ⚠ SideStore **0.6.4 以降**では、`EXPIRED` / Refresh All は再署名をせず、**前回の
      署名証明書を検証するだけ**になった。iloader で SideStore を入れ直した直後は
-     `Could not locate signing certificate for 'Seam'` で失敗しやすい（2026-09 実機で
-     発生）。Step 1 で 0.6.4 以降と分かっているなら、「失敗したら長押し → Certificate →
+     `Could not locate signing certificate for 'Seam'` で失敗しやすい。
+     Step 1 で 0.6.4 以降と分かっているなら、「失敗したら長押し → Certificate →
      Reset Certificate」を最初から一緒に伝える。
    - 再署名されれば、**ローカルデータは保持されたまま**開けるようになる。
 
@@ -214,7 +204,6 @@ SideStore 用ループバック VPN（LocalDevVPN / StosVPN）が起動・接続
 2. iPhone 設定 → 一般 → VPN とデバイス管理 → **VPN** に当該プロファイルが出て
    **接続済み**（画面上部に VPN アイコン）になっていることを確認。
 3. **VPN を Connect したまま** SideStore に戻り **Seam を Refresh / Update** を再試行。
-   - **2026-06 実機で、これだけ（LocalDevVPN を Connect → Refresh）で 1006 が解消**。
 4. それでも 1006 なら、エラー文言どおり **iloader で pairing を入れ直す**
    （USB 接続 + ロック解除のまま、iloader の Manage Pairing File → Place In All
    Apps で SideStore に再配置）→ VPN Connect → Refresh。
@@ -238,10 +227,10 @@ SideStore 本体は `7 DAYS` で正常。iloader 側も成功していて、ロ�
 `VerifyCertificateOperation(willResign: false)`）。このモードでは Seam を前回署名した
 証明書を取り出して検証するが、取り出せないとこの invalidParameters で止まる。
 0.6.4 / 0.7.0-alpha は app bundle の Mach-O から、main 以降は App Group の
-キャッシュから取り出す。2026-09 は、iloader で SideStore を入れ直した直後
-（Seam は入れ直し前の SideStore が署名したまま）に発生した。
+キャッシュから取り出す。iloader で SideStore を入れ直した直後
+（Seam は入れ直し前の SideStore が署名したまま）に起きやすい。
 
-**対処**（2026-09 実機でこれで解消。SideStore issue
+**対処**（SideStore issue
 [#1510](https://github.com/SideStore/SideStore/issues/1510) のメンテナ回答と同じ）:
 
 1. **LocalDevVPN を Connect したまま**にする。
@@ -254,6 +243,10 @@ SideStore 本体は `7 DAYS` で正常。iloader 側も成功していて、ロ�
 （`MyAppsViewController.resetCertificate`）。Resign は iloader が SideStore に注入した
 現在の証明書で署名し直して上書きインストールする。同じ bundle ID への上書きなので
 **データは保持される**。
+
+### iloader のサインインが -22410
+
+iloader の「設定」→「Anisette の状態をリセット」をしてから、サインインし直す。
 
 ### Your session has expired (-1)
 
@@ -273,12 +266,10 @@ Step 5 で `EXPIRED` をタップすると、次のトーストが出て Seam �
 [#1745](https://github.com/SideStore/SideStore/issues/1745) /
 [#1646](https://github.com/SideStore/SideStore/issues/1646)）。なお
 `Mac OS X;10.12.6;16G29` のような古い OS を名乗ると、今度は Apple ID 側で
-`-22410` / `-23782`（macOS 10.13 以降が必要）として拒否される。iloader は 2.4.2 で
-同じ修正が入っているので Mac 側は成功する。
+`-22410` / `-23782`（macOS 10.13 以降が必要）として拒否される。iloader は 2.4.2 以降
+この修正が入っているので、Mac 側ではこの 503 は出ない。
 
-**対処**（2026-11-28 実機でこれで解消。SideStore `0.7.0-20260911.328+6032424a`。
-項目名は 0.7.0-alpha の `AnisetteDataView.swift` / `UserCustomizationsView.swift` で
-確認済み）:
+**対処**（項目名は SideStore 0.7.0-alpha のもの）:
 
 **先に設定を書き換え、サインインはその後にする。** `macOS;` のまま試すと 503 で失敗する。
 issue では、失敗したサインインを繰り返さないよう注意されている（失敗のたびに Apple に
@@ -299,9 +290,8 @@ issue では、失敗したサインインを繰り返さないよう注意さ�
 6. **LocalDevVPN を Connect** → SideStore **Settings の Apple ID 欄からサインイン**
    （パスワードは iloader で使ったもの。2FA コードを入力）。
 7. My Apps で Seam の **`EXPIRED`** をタップ → **`7 DAYS`** になれば成功。Step 6 へ。
-   - 2026-11 の実機では、ここで `Could not locate signing certificate` は出なかった。
-     同じ版でも出たという報告はある。出たら「Could not locate signing certificate」の
-     対処（長押し → Certificate → Reset Certificate）へ。
+   - ここで `Could not locate signing certificate` が出たら、同名の項の対処（長押し →
+     Certificate → Reset Certificate）へ。
 
 ⚠ 注意（issue の報告より）:
 
@@ -354,7 +344,7 @@ SideStore は開けるが、最新 version を認識しているのに **OPEN �
 ### runbook に無いエラーが出たとき（調査手順）
 
 SideStore はリリースが速く、エラーや挙動が version ごとに変わる。推測で手順を
-足さず、次の順で事実を集める（2026-09 の証明書エラーはこの手順で特定できた）。
+足さず、次の順で事実を集める。
 
 1. iloader のログから、**実際に入った SideStore の version と iloader の処理結果**を
    確認する:
@@ -381,7 +371,7 @@ SideStore はリリースが速く、エラーや挙動が version ごとに変�
    git grep -n "<エラー文言>" <tag> -- '*.swift'
    ```
 
-解決したら、その対処をこの Troubleshooting に項目として追記する。
+解決したら、症状と対処だけをこの Troubleshooting に追記する。経緯は commit に書く。
 
 ### 入れ直しても Seam のデータが消えていた
 
@@ -400,7 +390,7 @@ iCloud Backup に `documentDirectory` が含まれるため、端末バックア
 ## 参照
 
 - README「## SideStore で実機配布・復旧」（同じ runbook）
-- メモリ [[sidestore_install_tool_and_recovery]]（iloader / 復旧手順、2026-05 実機確認）
+- メモリ [[sidestore_install_tool_and_recovery]]（iloader / 復旧手順）
 - メモリ [[sidestore_open_button_stuck]]（OPEN ボタン stuck の別症状）
 - `plan/20260426_sidestore-distribution/sidestore-error-27-deep-dive.md`
 - SideStore issue [#1510](https://github.com/SideStore/SideStore/issues/1510)
